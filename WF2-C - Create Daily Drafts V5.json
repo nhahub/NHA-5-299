@@ -1,0 +1,644 @@
+{
+  "name": "WF2 - Create Daily Drafts copy 5",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "765fa085-7124-4d8a-af11-ce7d50f25817",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit?gid=2118169226#gid=2118169226",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Brand_Profile",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "8a6da8c0-5a92-4a13-8515-2f71b01f3c7e",
+      "name": "Read Brand",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Txo9yrQ30KcUYhUc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1VmWi9hDcUxhAElJPji9ISoGMebLBRD0K8ybnpkLenuM/edit?usp=drivesdk",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Campaigns",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "a8f6cfa4-eb0c-449d-ae0e-46c3da3e0a9c",
+      "name": "Read Campaigns",
+      "executeOnce": true,
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Txo9yrQ30KcUYhUc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit?gid=1925550947#gid=1925550947",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Products",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        944,
+        0
+      ],
+      "id": "9bbbcb79-f4d9-489c-ac3e-5ab35f65fb6e",
+      "name": "Read Products",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Txo9yrQ30KcUYhUc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit?gid=2029713672#gid=2029713672",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Content_Calendar",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1216,
+        0
+      ],
+      "id": "38424c43-2ec5-4d72-8d91-ef41c33092e8",
+      "name": "Read Calendar",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Txo9yrQ30KcUYhUc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini",
+          "cachedResultUrl": ""
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1728,
+        208
+      ],
+      "id": "c31bbc19-a445-4e21-9e72-cfc7e5869c59",
+      "name": "OpenAI Chat Model- Prepare Draft Row",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"pillar\": \"Product Spotlight\",\n  \"product_sku\": \"SKU-003\",\n  \"hook\": \"لمسة بسيطة تكمّل اللوك ✨\",\n  \"caption\": \"خاتم Alora بتصميم حبل مجدول وأحجار سودا، ينفع للبس اليومي أو هدية بسيطة. سعره دلوقتي 135 جنيه بدل 150 جنيه، والمقاسات من 6 لـ9. والشحن مجاني للطلبات فوق 1000 جنيه.\",\n  \"cta\": \"ابعتي لنا رسالة لو محتاجة مساعدة في اختيار المقاس.\",\n  \"creative_prompt\": \"Close-up product photo of Alora's twisted-rope ring with black stones, resting on ivory satin. Use soft side lighting and a clean composition that highlights the braided detail. Keep the background simple, with no text or additional jewelry.\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1920,
+        208
+      ],
+      "id": "38c66bb0-a554-4aca-b213-26a31542b87d",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "jsCode": "const plans = $('Build Posting Plan').all();\nconst captions = $input.all();\n\nif (plans.length !== captions.length) {\n  throw new Error(\n    `Expected one caption per plan. Found ${plans.length} plans and ${captions.length} captions.`\n  );\n}\n\nreturn captions.map((item, index) => {\n  const plan = plans[index].json;\n  const post = item.json.output;\n  const sku = String(plan.product_sku ?? '').trim();\n\n  if (!plan.content_id || !plan.publish_date || !plan.platform || !plan.format) {\n    throw new Error(`Plan ${index + 1} from Build Posting Plan is missing scheduling fields.`);\n  }\n\n  const campaignId = plan.campaign?.campaign_id || plan.campaign_id;\n  if (!campaignId) {\n    throw new Error(`Plan ${index + 1} is missing its campaign ID.`);\n  }\n\n  if (!String(post?.caption ?? '').trim()) {\n    throw new Error(`Caption ${index + 1} is missing from Plan Drafts.`);\n  }\n\n  const returnedSku = String(post.product_sku ?? '').trim();\n  if (returnedSku !== sku) {\n    throw new Error(\n      `Plan Drafts returned SKU \"${returnedSku || '(blank)'}\" for ${plan.event_id}. ` +\n      `Expected \"${sku || '(blank)'}\" from Special_Dates.`\n    );\n  }\n\n  if (plan.format === 'Image' && !String(post.creative_prompt ?? '').trim()) {\n    throw new Error(`Image post ${index + 1} is missing its creative prompt.`);\n  }\n\n  return {\n    json: {\n      content_id: plan.content_id,\n      event_id: plan.event_id ?? '',\n      campaign_id: campaignId,\n      publish_date: plan.publish_date,\n      platform: plan.platform,\n      format: plan.format,\n      objective: plan.campaign?.objective ?? plan.objective ?? '',\n      audience: plan.brand?.audience_summary ?? plan.audience ?? '',\n      pillar: post.pillar ?? '',\n      product_sku: sku,\n      hook: post.hook ?? '',\n      caption: post.caption,\n      cta: post.cta ?? '',\n      creative_prompt: plan.format === 'Image' ? post.creative_prompt : '',\n      status: 'Draft',\n    },\n    pairedItem: { item: index },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        0
+      ],
+      "id": "486d1b74-458e-4a4a-a4a4-ec329db3c385",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit?gid=2118169226#gid=2118169226",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Content_Calendar",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "campaign_id",
+              "displayName": "campaign_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "publish_date",
+              "displayName": "publish_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pillar",
+              "displayName": "pillar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "objective",
+              "displayName": "objective",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "audience",
+              "displayName": "audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "format",
+              "displayName": "format",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_sku",
+              "displayName": "product_sku",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hook",
+              "displayName": "hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "caption",
+              "displayName": "caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cta",
+              "displayName": "cta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "creative_prompt",
+              "displayName": "creative_prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "image_drive_url",
+              "displayName": "image_drive_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "content_approved_by",
+              "displayName": "content_approved_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "creative_approved_by",
+              "displayName": "creative_approved_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fb_post_id",
+              "displayName": "fb_post_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ig_media_id",
+              "displayName": "ig_media_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "post_url",
+              "displayName": "post_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2384,
+        0
+      ],
+      "id": "a56b8888-b74a-4c70-94c9-17a054e14496",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Txo9yrQ30KcUYhUc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "=define",
+        "text": "=Write one social media post for Alora Jewellery using the assigned daily slot and product below.\n\nBrand and audience\n- Write the hook, caption, and call to action in light Egyptian Arabic by default. Use English if the brief explicitly requests it.\n- Keep the tone feminine, friendly, and elegant. Speak to women looking for affordable everyday accessories or a thoughtful gift.\n- Follow the assigned topic and brief. Keep internal planning labels out of the caption.\n\nProduct assignment\n- Feature only the Alora product that matches the assigned product SKU in the supplied products list.\n- Return the exact assigned SKU in product_sku. Never substitute a different product or SKU.\n- For Facebook Text, write a short product spotlight and explain how to wear the piece or why it makes a thoughtful gift.\n- For Instagram Image, give one practical styling tip centered on the assigned Alora product. The caption and image prompt must feature the same product.\n\nPrices and offers\n- Use the current price in EGP from the assigned product row. If the row includes a higher original price, mention both prices, for example: «135 جنيه بدل 150 جنيه».\n- Mention campaign offers only when the supplied campaign confirms them and they apply to this post.\n- Use only the supplied product and campaign details. Do not invent materials, colors, sizes, availability, warranties, delivery times, prices, or discounts.\n- Mention that shipping is free for orders over 1,000 EGP.\n\nCopy and creative\n- Write a short hook and one clear call to action. Include the call to action in the caption and return it separately in cta.\n- Use Product Spotlight as the pillar for Facebook Text and Styling Tips as the pillar for Instagram Image.\n- For an Image post, write a non-empty creative_prompt in English. Make the assigned Alora product the main subject. Describe its visible design using only the product details supplied. Specify the background, lighting, and composition. Avoid adding product features that are not in the product row.\n- For a Text post, return an empty string in creative_prompt.\n\nReturn exactly one JSON object with these six fields:\npillar, product_sku, hook, caption, cta, creative_prompt.\nReturn every field as a string.\n\nAssigned platform: {{ $json.platform }}\nAssigned format: {{ $json.format }}\nAssigned topic: {{ $json.event_name }}\nPost brief: {{ $json.brief }}\nAssigned product SKU: {{ $json.product_sku }}\n\nAssigned slot and context:\n{{ JSON.stringify($json) }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1792,
+        0
+      ],
+      "id": "383b6861-2637-4fd4-8abd-55f1e1cc41b4",
+      "name": "Plan Drafts"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = (nodeName) => $(nodeName).all().map(item => item.json);\nconst clean = (value) => String(value ?? '').trim();\n\nconst date = $now.setZone('Africa/Cairo').toISODate();\n\nconst brand = rows('Read Brand')[0];\nconst campaignId = clean(brand?.active_campaign_id);\n\nif (!clean(brand?.brand_name) || !campaignId) {\n  throw new Error('Brand_Profile needs brand_name and active_campaign_id.');\n}\n\nconst campaign = rows('Read Campaigns').find(row =>\n  clean(row.campaign_id) === campaignId &&\n  clean(row.status).toLowerCase() === 'active'\n);\n\nif (!campaign) {\n  throw new Error(`No active campaign found for ${campaignId}.`);\n}\n\nconst allowedPlatforms = clean(brand.platforms).split(',').map(clean);\n\nif (!['Facebook', 'Instagram'].every(platform => allowedPlatforms.includes(platform))) {\n  throw new Error('Add Facebook and Instagram to Brand_Profile.platforms.');\n}\n\nconst slots = [\n  {\n    content_id: `DAILY-${date}-facebook-text`,\n    platform: 'Facebook',\n    format: 'Text',\n    event_name: 'Daily product spotlight',\n    brief: 'Feature the assigned Alora product. Explain how to wear it or why it makes a thoughtful gift.',\n  },\n  {\n    content_id: `DAILY-${date}-instagram-image`,\n    platform: 'Instagram',\n    format: 'Image',\n    event_name: 'How to style an Alora piece',\n    brief: 'Give one practical styling tip featuring the assigned Alora product. Make that exact product the main subject of the image prompt and use the design details from its Products row.',\n  },\n];\n\nconst calendar = rows('Read Calendar').filter(row => clean(row.content_id));\nconst existingById = new Map(\n  calendar.map(row => [clean(row.content_id), row])\n);\nconst missingSlots = slots.filter(slot => !existingById.has(slot.content_id));\n\nif (missingSlots.length === 0) return [];\n\nconst productsBySku = new Map();\n\nfor (const row of rows('Read Products')) {\n  const sku = clean(row.sku);\n  if (sku && clean(row.is_active).toLowerCase() === 'true') {\n    productsBySku.set(sku, row);\n  }\n}\n\nconst sortedSkus = [...productsBySku.keys()].sort((a, b) => a.localeCompare(b));\nconst dayNumber = Math.floor(Date.parse(`${date}T00:00:00Z`) / 86400000);\nconst startIndex = dayNumber % sortedSkus.length;\nconst rotatedSkus = [\n  ...sortedSkus.slice(startIndex),\n  ...sortedSkus.slice(0, startIndex),\n];\n\n// If one draft already exists, reserve its SKU for that slot.\nconst usedSkus = new Set(\n  slots\n    .map(slot => clean(existingById.get(slot.content_id)?.product_sku))\n    .filter(Boolean)\n);\n\nconst availableSkus = rotatedSkus.filter(sku => !usedSkus.has(sku));\n\nif (availableSkus.length < missingSlots.length) {\n  throw new Error(\n    'Add enough distinct active SKUs in Products to assign a different product to each daily slot.'\n  );\n}\n\nconst history = [...calendar]\n  .sort((a, b) => clean(b.publish_date).localeCompare(clean(a.publish_date)))\n  .slice(0, 12)\n  .map(({ platform, pillar, hook }) => ({ platform, pillar, hook }));\n\nreturn missingSlots.map((slot, index) => {\n  const sku = availableSkus[index];\n\n  return {\n    json: {\n      content_id: slot.content_id,\n      event_id: '',\n      event_name: slot.event_name,\n      publish_date: date,\n      platform: slot.platform,\n      format: slot.format,\n      brief: slot.brief,\n      product_sku: sku,\n      brand,\n      campaign,\n      products: [productsBySku.get(sku)],\n      history,\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1488,
+        0
+      ],
+      "id": "dee389d5-3230-468c-b312-613db89db749",
+      "name": "Build Posting Plan",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "69397c91-e9e5-4c6f-a87f-b3cfcdba6df1",
+              "name": "",
+              "value": "={{ $now.setZone('Africa/Cairo').toISODate() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "cee1a87b-c2c4-4b99-8468-e2be1b7b8627",
+      "name": "Daily Settings"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Daily Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Brand": {
+      "main": [
+        [
+          {
+            "node": "Read Campaigns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Campaigns": {
+      "main": [
+        [
+          {
+            "node": "Read Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Products": {
+      "main": [
+        [
+          {
+            "node": "Read Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Calendar": {
+      "main": [
+        [
+          {
+            "node": "Build Posting Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model- Prepare Draft Row": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Plan Drafts",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Plan Drafts",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Drafts": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Posting Plan": {
+      "main": [
+        [
+          {
+            "node": "Plan Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Settings": {
+      "main": [
+        [
+          {
+            "node": "Read Brand",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fb4ad018-509b-4c46-9cc4-d7c260da7bd1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "554876f14a376a20bb2f66e264a211f3ae24ded7c1cfd7f06ddd2f7e74902cba"
+  },
+  "nodeGroups": [],
+  "id": "ROZZhtWE2qFJcVuh",
+  "tags": []
+}
