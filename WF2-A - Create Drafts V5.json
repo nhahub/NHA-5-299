@@ -1,0 +1,651 @@
+{
+  "name": "WF2 - Create Drafts copy 5",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c0b26e06-b9fd-4a2f-b54e-9912e464d8d8",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit?gid=2118169226#gid=2118169226",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Brand_Profile",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d077a470-759f-44d2-a352-1e1245cfb61a",
+      "name": "Read Brand",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Txo9yrQ30KcUYhUc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1VmWi9hDcUxhAElJPji9ISoGMebLBRD0K8ybnpkLenuM/edit?usp=drivesdk",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Campaigns",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "827a95fd-0fd9-445f-bb67-cd8298f57940",
+      "name": "Read Campaigns",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Txo9yrQ30KcUYhUc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit?gid=1925550947#gid=1925550947",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Products",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "46e7962e-dbce-46b3-ac25-d85292ade4e8",
+      "name": "Read Products",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Txo9yrQ30KcUYhUc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit?gid=2029713672#gid=2029713672",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Special_Dates",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        0
+      ],
+      "id": "f055d015-8ab4-4ebd-9d32-89732a35c791",
+      "name": "Read Special Dates",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Txo9yrQ30KcUYhUc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit?gid=2029713672#gid=2029713672",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Content_Calendar",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "feffe067-945b-42fa-a963-30d7a0c8b085",
+      "name": "Read Calendar",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Txo9yrQ30KcUYhUc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini",
+          "cachedResultUrl": ""
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        1504,
+        208
+      ],
+      "id": "71a1b6a8-dec8-4832-997c-ab9330eaac76",
+      "name": "OpenAI Chat Model- Prepare Draft Row",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"pillar\": \"Product Spotlight\",\n  \"product_sku\": \"SKU-003\",\n  \"hook\": \"لمسة بسيطة تكمّل اللوك ✨\",\n  \"caption\": \"خاتم Alora بتصميم حبل مجدول وأحجار سودا، ينفع للبس اليومي أو هدية بسيطة. سعره دلوقتي 135 جنيه بدل 150 جنيه، والمقاسات من 6 لـ9. والشحن مجاني للطلبات فوق 1000 جنيه.\",\n  \"cta\": \"ابعتي لنا رسالة لو محتاجة مساعدة في اختيار المقاس.\",\n  \"creative_prompt\": \"Close-up product photo of Alora's twisted-rope ring with black stones, resting on ivory satin. Use soft side lighting and a clean composition that highlights the braided detail. Keep the background simple, with no text or additional jewelry.\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1696,
+        208
+      ],
+      "id": "acc3fcc3-de5c-44d5-8c7a-e67c0e147c6b",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "jsCode": "const plans = $('Build Posting Plan').all();\nconst captions = $input.all();\n\nif (plans.length !== captions.length) {\n  throw new Error(\n    `Expected one caption per plan. Found ${plans.length} plans and ${captions.length} captions.`\n  );\n}\n\nreturn captions.map((item, index) => {\n  const plan = plans[index].json;\n  const post = item.json.output;\n  const sku = String(plan.product_sku ?? '').trim();\n\n  if (!plan.content_id || !plan.publish_date || !plan.platform || !plan.format) {\n    throw new Error(`Plan ${index + 1} from Build Posting Plan is missing scheduling fields.`);\n  }\n\n  const campaignId = plan.campaign?.campaign_id || plan.campaign_id;\n  if (!campaignId) {\n    throw new Error(`Plan ${index + 1} is missing its campaign ID.`);\n  }\n\n  if (!String(post?.caption ?? '').trim()) {\n    throw new Error(`Caption ${index + 1} is missing from Plan Drafts.`);\n  }\n\n  const returnedSku = String(post.product_sku ?? '').trim();\n  if (returnedSku !== sku) {\n    throw new Error(\n      `Plan Drafts returned SKU \"${returnedSku || '(blank)'}\" for ${plan.event_id}. ` +\n      `Expected \"${sku || '(blank)'}\" from Special_Dates.`\n    );\n  }\n\n  if (plan.format === 'Image' && !String(post.creative_prompt ?? '').trim()) {\n    throw new Error(`Image post ${index + 1} is missing its creative prompt.`);\n  }\n\n  return {\n    json: {\n      content_id: plan.content_id,\n      event_id: plan.event_id ?? '',\n      campaign_id: campaignId,\n      publish_date: plan.publish_date,\n      platform: plan.platform,\n      format: plan.format,\n      objective: plan.campaign?.objective ?? plan.objective ?? '',\n      audience: plan.brand?.audience_summary ?? plan.audience ?? '',\n      pillar: post.pillar ?? '',\n      product_sku: sku,\n      hook: post.hook ?? '',\n      caption: post.caption,\n      cta: post.cta ?? '',\n      creative_prompt: plan.format === 'Image' ? post.creative_prompt : '',\n      status: 'Draft',\n    },\n    pairedItem: { item: index },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1936,
+        0
+      ],
+      "id": "9134066d-ae41-40e0-a944-21ffe9501ed5",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit?gid=2118169226#gid=2118169226",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Content_Calendar",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "campaign_id",
+              "displayName": "campaign_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "publish_date",
+              "displayName": "publish_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pillar",
+              "displayName": "pillar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "objective",
+              "displayName": "objective",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "audience",
+              "displayName": "audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "format",
+              "displayName": "format",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_sku",
+              "displayName": "product_sku",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hook",
+              "displayName": "hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "caption",
+              "displayName": "caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cta",
+              "displayName": "cta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "creative_prompt",
+              "displayName": "creative_prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "image_drive_url",
+              "displayName": "image_drive_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "content_approved_by",
+              "displayName": "content_approved_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "creative_approved_by",
+              "displayName": "creative_approved_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fb_post_id",
+              "displayName": "fb_post_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ig_media_id",
+              "displayName": "ig_media_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "post_url",
+              "displayName": "post_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2160,
+        0
+      ],
+      "id": "d1a7a644-7d70-450c-a6cd-4986a45dfa25",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Txo9yrQ30KcUYhUc",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "=define",
+        "text": "=Write one social media post for Alora for the assigned slot below.\n\nBrand and audience\n- Write the hook, caption, and CTA in light Egyptian Arabic by default. Use English if the brief explicitly requests it.\n- Keep the tone feminine, friendly, and elegant. Avoid exaggerated sales language.\n- Speak to women looking for affordable everyday accessories or a thoughtful gift.\n- Adapt the copy to the assigned platform. Make the event the main subject, mention it naturally in the caption, and use the brief to shape the message and CTA.\n\nProduct assignment and prices\n- If an assigned product SKU is provided, feature only the matching product from the supplied products list. Explain how it fits the occasion and return the exact assigned SKU in product_sku. Do not substitute another product.\n- If the assigned product SKU is blank, write a general event post without featuring a specific product. Return an empty string in product_sku.\n- When featuring a product, include its current price in EGP from the product row. If the row shows a higher original price, mention both prices, for example: «135 جنيه بدل 150 جنيه».\n- Mention campaign offers only when the supplied campaign explicitly confirms them and they apply to the post. Omit any offer mentioned in the brief that the campaign does not confirm.\n- Use only product and campaign facts supplied in the input. Do not invent materials, warranties, stock availability, delivery times, or extra discounts.\n- For product or shopping posts, mention that shipping is free for orders over 1,000 EGP.\n\nCopy and creative\n- Write a short hook and one clear CTA. Include the CTA in the caption and return it in the cta field.\n- For an Image post, write a non-empty creative_prompt in English. Use the event and brief to guide the visual. Describe the subject, background, lighting, and composition. If a product is assigned, use its actual design details from the supplied product row.\n- For a Text post, set creative_prompt to an empty string.\n\nReturn exactly one object with these fields:\npillar, product_sku, hook, caption, cta, creative_prompt.\nReturn every field as a string.\n\nAssigned platform: {{ $json.platform }}\nAssigned format: {{ $json.format }}\nEvent ID: {{ $json.event_id || '(none)' }}\nEvent name: {{ $json.event_name || '(none)' }}\nPost brief: {{ $json.brief || '(none)' }}\nAssigned product SKU: {{ $json.product_sku || '' }}\n\nAssigned slot and context:\n{{ JSON.stringify($json) }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "4e030954-d783-4736-ac11-9ebc66499d0b",
+      "name": "Plan Drafts"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = (nodeName) => $(nodeName).all().map(item => item.json);\nconst clean = (value) => String(value ?? '').trim();\nconst isActive = (value) => clean(value).toLowerCase() === 'true';\n\nconst events = rows('Read Special Dates').filter(event =>\n  isActive(event.is_active)\n);\n\nif (events.length === 0) return [];\n\nconst brand = rows('Read Brand')[0];\nif (!clean(brand?.brand_name) || !clean(brand?.active_campaign_id)) {\n  throw new Error('Read Brand must return brand_name and active_campaign_id.');\n}\n\nconst campaignId = clean(brand.active_campaign_id);\nconst campaign = rows('Read Campaigns').find(row =>\n  clean(row.campaign_id) === campaignId &&\n  clean(row.status).toLowerCase() === 'active'\n);\n\nif (!campaign) {\n  throw new Error(`No active campaign found for ${campaignId}.`);\n}\n\nconst activeProducts = rows('Read Products').filter(row =>\n  clean(row.sku) && isActive(row.is_active)\n);\n\nconst allowedPlatforms = clean(brand.platforms).split(',').map(clean);\n\nconst history = rows('Read Calendar')\n  .filter(row => clean(row.content_id))\n  .sort((a, b) => clean(b.publish_date).localeCompare(clean(a.publish_date)))\n  .slice(0, 12)\n  .map(({ platform, pillar, hook }) => ({ platform, pillar, hook }));\n\nreturn events.map((event, index) => {\n  const eventId = clean(event.event_id);\n  const eventName = clean(event.event_name);\n  const date = clean(event.publish_date);\n  const platform = clean(event.platform);\n  const format = clean(event.format);\n  const sku = clean(event.product_sku);\n\n  if (!eventId || !eventName) {\n    throw new Error('Each active event needs an event_id and event_name.');\n  }\n\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !DateTime.fromISO(date).isValid) {\n    throw new Error(`${eventId} needs a valid publish_date in YYYY-MM-DD format.`);\n  }\n\n  const supportedFormat =\n    (platform === 'Facebook' && ['Text', 'Image'].includes(format)) ||\n    (platform === 'Instagram' && format === 'Image');\n\n  if (!allowedPlatforms.includes(platform) || !supportedFormat) {\n    throw new Error(\n      `${eventId} has an unsupported platform or format: ${platform} / ${format}.`\n    );\n  }\n\n  const product = sku\n    ? activeProducts.find(row => clean(row.sku) === sku)\n    : undefined;\n\n  if (sku && !product) {\n    throw new Error(`${eventId} specifies ${sku}, which is missing or inactive in Products.`);\n  }\n\n  return {\n    json: {\n      content_id: `C-${campaignId}-${eventId}-${$execution.id}-${index + 1}`,\n      event_id: eventId,\n      publish_date: date,\n      platform,\n      format,\n      event_name: eventName,\n      brief: clean(event.brief),\n      product_sku: sku,\n      brand,\n      campaign,\n      products: product ? [product] : [],\n      history,\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "ae6e1c7a-63fd-4ae8-8e34-33415108010d",
+      "name": "Build Posting Plan",
+      "alwaysOutputData": false
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read Brand",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Brand": {
+      "main": [
+        [
+          {
+            "node": "Read Campaigns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Campaigns": {
+      "main": [
+        [
+          {
+            "node": "Read Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Products": {
+      "main": [
+        [
+          {
+            "node": "Read Special Dates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Special Dates": {
+      "main": [
+        [
+          {
+            "node": "Read Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Calendar": {
+      "main": [
+        [
+          {
+            "node": "Build Posting Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model- Prepare Draft Row": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Plan Drafts",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Plan Drafts",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Drafts": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Posting Plan": {
+      "main": [
+        [
+          {
+            "node": "Plan Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f4a1c22b-0667-4eee-ac92-5bc716b8f924",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "554876f14a376a20bb2f66e264a211f3ae24ded7c1cfd7f06ddd2f7e74902cba"
+  },
+  "nodeGroups": [],
+  "id": "es0ov9pLrTvSp13w",
+  "tags": []
+}

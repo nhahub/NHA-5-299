@@ -1,0 +1,829 @@
+{
+  "name": "Alora Remarketing v2",
+  "nodes": [
+    {
+      "id": "84bb8f56-d077-44d9-a097-c47d597d0688",
+      "name": "Daily 11AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 11
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2c5cced9-df6a-4764-8b40-99261f84e3fa",
+      "name": "Manual Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "2da4925e-eb17-47c9-b18e-13d45ffbafba",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "136983b0-0749-4b3b-8d76-84c5a6853f43",
+              "name": "test_mode",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "2858aafb-6c8a-4240-9808-7dc17d4784ab",
+              "name": "test_email",
+              "value": "PUT_YOUR_EMAIL",
+              "type": "string"
+            },
+            {
+              "id": "05487736-05e9-4eda-a8f0-97e247587e26",
+              "name": "daily_limit",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "7143a2c5-192b-4316-a996-bcc170f6387b",
+              "name": "store_url",
+              "value": "https://alorajewelry.myeasyorders.com",
+              "type": "string"
+            },
+            {
+              "id": "7f00f2b6-efcb-45d3-acf4-a21823a5e800",
+              "name": "webhook_base",
+              "value": "https://YOUR-N8N-DOMAIN/webhook",
+              "type": "string"
+            },
+            {
+              "id": "a9f5c9e6-7fd1-46b4-afcb-df0cdcbb6ea5",
+              "name": "secret",
+              "value": "dd34792043884817a560a03caa8b9a9f",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c23a3971-56cb-40e2-98d8-67635d422459",
+      "name": "Read Store Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/values:batchGet?ranges=Customers&ranges=Orders&ranges=Order_Items&ranges=Products&ranges=Inventory&ranges=Bundles&ranges=Remarketing_Log&ranges=Handoff_Queue&ranges=Settings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NBRnJHlCLmy8XIuy",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "id": "e56cd4d8-ff4a-4d2c-9e7e-5e459abd40d1",
+      "name": "Plan Campaign",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Decide who gets an email today, and with which real products\nconst cfg = $('Config').first().json;\nconst vr = $input.first().json.valueRanges;\nconst table = i => { const [h = [], ...rows] = vr[i].values || []; return rows.map((r, n) => { const o = { _row: n + 2 }; h.forEach((k, j) => o[String(k).trim()] = String(r[j] ?? '').trim()); return o; }); };\nconst [customers, orders, items, products, inventory, bundles, logs, handoffs] = [0,1,2,3,4,5,6,7].map(table);\nconst settings = {}; (vr[8].values || []).slice(1).forEach(r => settings[r[0]] = r[1]);\nconst num = (k, d) => Number(settings[k]) || d;\nconst inactiveDays = num('inactive_days', 45), vipSpend = num('high_value_threshold', 1500),\n  perWeek = num('max_marketing_msgs_per_week', 1), freeShip = num('free_shipping_threshold', 1000);\nconst now = Date.now(), DAY = 86400000;\nconst days = d => { const t = Date.parse(d); return Number.isNaN(t) ? null : Math.floor((now - t) / DAY); };\nconst yes = v => String(v).toUpperCase() === 'TRUE';\n\nconst img = u => { const m = String(u).match(/drive\\.google\\.com\\/(?:file\\/d\\/|open\\?id=|uc\\?(?:export=\\w+&)?id=)([\\w-]+)/);\n  if (m) return 'https://drive.google.com/uc?export=view&id=' + m[1];\n  return /^https:\\/\\//.test(u) && !/example\\.com/.test(u) ? u : ''; };\nconst stock = sku => inventory.filter(i => i.sku === sku).reduce((a, i) => a + Math.max(0, Number(i.qty_available) - Number(i.qty_reserved)), 0);\nconst live = products.filter(p => yes(p.is_active) && stock(p.sku) > 0).map(p => ({\n  sku: p.sku, name: p.name, category: p.category, price: Number(p.price), old: Number(p.compare_at_price) || 0,\n  url: p.product_url, image: img(p.image_drive_url) }));\nconst today = new Date().toISOString().slice(0, 10);\nconst liveBundles = bundles.filter(b => yes(b.is_active) && (!b.valid_until || b.valid_until >= today))\n  .map(b => ({ id: b.bundle_id, name: b.name, price: Number(b.price), old: Number(b.original_price) || 0, skus: b.included_skus.split(',').map(s => s.trim()) }))\n  .filter(b => b.skus.every(s => live.some(p => p.sku === s)));\n\nconst token = id => { let h = 2166136261; for (const c of cfg.secret + id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };\nconst out = [], seenEmail = new Set();\nfor (const c of customers) {\n  const email = c.email.toLowerCase();\n  if (!c.customer_id || !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email) || /@example\\./.test(email) || seenEmail.has(email)) continue;\n  if (!yes(c.opt_in_email) || yes(c.unsubscribed)) continue;\n  const mine = orders.filter(o => o.customer_id === c.customer_id);\n  // never market to someone with an open complaint or an order still on the way\n  if (handoffs.some(h => h.customer_id === c.customer_id && h.status.toLowerCase() !== 'closed')) continue;\n  if (mine.some(o => /pending|confirmed|processing|shipped/i.test(o.status))) continue;\n  const sent = logs.filter(l => l.customer_id === c.customer_id && l.status === 'Sent').map(l => days(l.sent_at)).filter(d => d !== null);\n  if (sent.filter(d => d < 7).length >= perWeek) continue;\n\n  const done = mine.filter(o => o.status === 'Delivered').sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));\n  const spent = done.reduce((a, o) => a + Number(o.subtotal || 0), 0);\n  const since = done.length ? days(done[0].last_status_update || done[0].created_at) : null;\n  let segment, priority;\n  if (!done.length) { if (!(days(c.first_seen) >= 2)) continue; segment = 'Welcome'; priority = 5; }\n  else if (since >= inactiveDays) { segment = 'Inactive'; priority = 2; if (sent.some(d => d < 30)) continue; }\n  else if (since < 7) continue;\n  else if (spent >= vipSpend) { segment = 'VIP'; priority = 1; if (sent.some(d => d < 14)) continue; }\n  else if (since <= 30) { segment = 'Post-Purchase'; priority = 3; if (sent.some(d => d < 30)) continue; }\n  else { segment = done.length > 1 ? 'Repeat' : 'First-Time'; priority = 4; if (sent.some(d => d < 21)) continue; }\n\n  const ids = new Set(done.map(o => o.order_id));\n  const owned = new Set(items.filter(i => ids.has(i.order_id)).map(i => i.sku));\n  const cats = new Set(live.filter(p => owned.has(p.sku)).map(p => p.category));\n  const picks = live.filter(p => !owned.has(p.sku))\n    .sort((a, b) => (cats.has(a.category) - cats.has(b.category)) || ((b.old > b.price) - (a.old > a.price))).slice(0, 3);\n  if (!picks.length) continue;\n  const bundle = liveBundles.find(b => !b.skus.some(s => owned.has(s))) || null;\n  const offer = bundle ? `${bundle.name}: ${bundle.price} EGP` : `شحن مجاني للطلبات فوق ${freeShip} جنيه`;\n  seenEmail.add(email);\n  out.push({ priority, customer_id: c.customer_id, name: (c.name.split(' ')[0] || ''), email, segment, offer,\n    bundle: bundle && { ...bundle, items: bundle.skus.map(s => live.find(p => p.sku === s).name) },\n    products: picks, free_shipping_threshold: freeShip,\n    unsubscribe_url: `${cfg.webhook_base}/alora-unsubscribe?c=${encodeURIComponent(c.customer_id)}&t=${token(c.customer_id)}` });\n}\nout.sort((a, b) => a.priority - b.priority);\nreturn out.slice(0, cfg.test_mode ? 2 : cfg.daily_limit).map(json => ({ json }));\n"
+      }
+    },
+    {
+      "id": "cafd5c05-ead6-4747-ad4e-8e8d7005fed1",
+      "name": "Loop Customers",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "options": {}
+      }
+    },
+    {
+      "id": "bea72f8d-cf6f-42c7-9f37-3db3a01ea689",
+      "name": "One Customer",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        100
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": []
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "31a05084-8703-42d5-a006-e8d76665b0e6",
+      "name": "Write Copy",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1320,
+        100
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=أنتِ كاتبة إيميلات لبراند Alora (إكسسوارات ستانلس حريمي). عامية مصرية خفيفة وراقية بدون مبالغة.\nالاسم: {{ $json.name }}\nالشريحة: {{ $json.segment }} (Welcome = لسه ما اشترتش، Post-Purchase = قطعة تكمل مشترياتها، Inactive = بقالها فترة، VIP = تقدير ولائها)\nالمنتجات اللي هتظهر تحت رسالتك: {{ $json.products.map(p => p.name).join(', ') }}\nممنوع تذكري أي سعر أو خصم أو هدية أو كمية محدودة أو معلومة عن الخامة.\nأرجعي JSON فقط: {\"subject\":\"عنوان أقل من 50 حرف\",\"intro\":\"سطرين أو تلاتة\"}",
+        "batching": {}
+      },
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        300
+      ],
+      "id": "0e01c46e-0a84-4db4-a839-6fa0fc1a49e1",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WaDLLSeaI5fCzMG8",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "id": "344ccfc6-0fc5-4fcc-8390-3b3d82eaa438",
+      "name": "Render Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1620,
+        100
+      ],
+      "parameters": {
+        "jsCode": "// Prices, links and offers come from the sheet; the AI only writes the wording\nconst cfg = $('Config').first().json;\nconst c = $('One Customer').first().json;\nlet t = {};\ntry { t = JSON.parse(String($input.first().json.text).replace(/^[^{]*|[^}]*$/g, '')); } catch (e) {}\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, x => ({ '&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;' }[x]));\nconst subject = String(t.subject || `${c.name}، اخترنالك قطع جديدة من Alora`).replace(/\\s+/g, ' ').slice(0, 80);\nconst intro = t.intro || 'وحشتينا! اخترنالك شوية قطع هتليق عليكي.';\nconst link = u => { const base = /^https:\\/\\//.test(u) ? u : cfg.store_url;\n  return esc(base + (base.includes('?') ? '&' : '?') + 'utm_source=email&utm_medium=remarketing&utm_campaign=' + c.segment.toLowerCase()); };\nconst card = p => `<tr><td style=\"padding:12px;border-bottom:1px solid #eee;text-align:center\">\n${p.image ? `<img src=\"${esc(p.image)}\" alt=\"${esc(p.name)}\" width=\"240\" style=\"max-width:100%;border-radius:8px\"><br>` : ''}\n<b>${esc(p.name)}</b><br>${p.old > p.price ? `<s style=\"color:#999\">${p.old}</s> ` : ''}<b>${p.price} جنيه</b><br>\n<a href=\"${link(p.url)}\" style=\"display:inline-block;margin-top:8px;padding:10px 24px;background:#222;color:#fff;text-decoration:none;border-radius:6px\">اطلبيها</a></td></tr>`;\nconst b = c.bundle;\nconst html = `<div dir=\"rtl\" style=\"font-family:Tahoma,Arial,sans-serif;max-width:520px;margin:auto;color:#222\">\n<h2 style=\"text-align:center;letter-spacing:3px\">ALORA</h2>\n<p>أهلاً ${esc(c.name)} 🤍</p><p>${esc(intro)}</p>\n<table width=\"100%\" cellspacing=\"0\">${c.products.map(card).join('')}</table>\n${b ? `<div style=\"background:#f7f1ea;padding:16px;margin-top:16px;border-radius:8px;text-align:center\"><b>${esc(b.name)}</b><br>${esc(b.items.join(' + '))}<br>${b.old > b.price ? `<s>${b.old}</s> ` : ''}<b>${b.price} جنيه</b><br><a href=\"${link(cfg.store_url)}\">اطلبي الباقة</a></div>` : ''}\n<p style=\"text-align:center\">شحن مجاني للطلبات فوق ${c.free_shipping_threshold} جنيه · الدفع عند الاستلام</p>\n<p style=\"text-align:center;font-size:12px;color:#999\"><a href=\"${esc(c.unsubscribe_url)}\" style=\"color:#999\">إلغاء الاشتراك</a></p></div>`;\nreturn [{ json: { to: cfg.test_mode ? cfg.test_email : c.email, subject: (cfg.test_mode ? '[TEST] ' : '') + subject, html } }];\n"
+      }
+    },
+    {
+      "id": "3b84c758-0e87-47eb-80ab-c6ece2aaf116",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        100
+      ],
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Alora"
+        }
+      },
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "rYvizOPGD9kkiZil",
+          "name": "Gmail account 3"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "38fde559-71ce-45c3-9a53-d05f3f60532c",
+      "name": "Is Test",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2060,
+        20
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t",
+              "leftValue": "={{ $('Config').first().json.test_mode }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7010b90b-6094-4051-a63d-835ba407362b",
+      "name": "Log Sent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2280,
+        100
+      ],
+      "parameters": {
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/values/Remarketing_Log!A:I:append?valueInputOption=RAW",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {},
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ values: [[ 'RM-' + Date.now(), $('One Customer').first().json.customer_id, $('One Customer').first().json.segment, $('One Customer').first().json.offer, 'email', $('Render Email').first().json.subject, $now.toISO(), 'Sent', '' ]] }) }}"
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NBRnJHlCLmy8XIuy",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "id": "5bc2ffc4-e744-4a81-b921-7065a44756ed",
+      "name": "Log Failed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2060,
+        260
+      ],
+      "parameters": {
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/values/Remarketing_Log!A:I:append?valueInputOption=RAW",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {},
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ values: [[ 'RM-' + Date.now(), $('One Customer').first().json.customer_id, $('One Customer').first().json.segment, $('One Customer').first().json.offer, 'email', $('Render Email').first().json.subject, $now.toISO(), 'Failed', '' ]] }) }}"
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NBRnJHlCLmy8XIuy",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "id": "3cf93d9f-34c7-4003-8f10-14127b632965",
+      "name": "Pause",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2500,
+        100
+      ],
+      "parameters": {
+        "amount": 5
+      },
+      "webhookId": "dffb049e-f6a2-44ca-bcbd-4559354dfe50"
+    },
+    {
+      "id": "bb8618fb-6a1b-4ef5-b818-3fe00c702c30",
+      "name": "Match Conversions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        -220
+      ],
+      "parameters": {
+        "jsCode": "// Link each sent email to the first order placed within 7 days after it\nconst vr = $input.first().json.valueRanges;\nconst [oh = [], ...orders] = vr[1].values || [];\nconst [lh = [], ...logs] = vr[6].values || [];\nconst o = k => oh.indexOf(k), l = k => lh.indexOf(k);\nconst col = l('converted_order_id');\nconst used = new Set(logs.map(r => r[col]).filter(Boolean));\nconst data = [];\n// newest email first, so the last one before the order gets the credit\nlogs.map((r, i) => ({ r, row: i + 2, at: Date.parse(r[l('sent_at')]) }))\n  .filter(x => x.r[l('status')] === 'Sent' && !x.r[col] && x.at).sort((a, b) => b.at - a.at)\n  .forEach(x => {\n    const hit = orders.find(r => r[o('customer_id')] === x.r[l('customer_id')] && !used.has(r[o('order_id')])\n      && !/cancel|reject/i.test(r[o('status')])\n      && Date.parse(r[o('created_at')]) > x.at && Date.parse(r[o('created_at')]) - x.at < 7 * 86400000);\n    if (hit) { used.add(hit[o('order_id')]); data.push({ range: `Remarketing_Log!${String.fromCharCode(65 + col)}${x.row}`, values: [[hit[o('order_id')]]] }); }\n  });\nreturn data.length ? [{ json: { valueInputOption: 'RAW', data } }] : [];\n"
+      }
+    },
+    {
+      "id": "52cc28e7-69b6-4730-a5be-b511e0a56bc7",
+      "name": "Save Conversions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        -220
+      ],
+      "parameters": {
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/values:batchUpdate",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {},
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}"
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NBRnJHlCLmy8XIuy",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "id": "9f835464-1003-46e1-b270-d177215fbdca",
+      "name": "Unsubscribe Link",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        520
+      ],
+      "parameters": {
+        "path": "alora-unsubscribe",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "f6578b54-b5d1-4022-9209-f7aac4ec3bc7"
+    },
+    {
+      "id": "b08b310d-77b0-4e69-b90b-a7d25b08e68e",
+      "name": "Unsubscribe Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        520
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a5e5daa5-d630-4a21-8ec1-f1bf52238f3a",
+              "name": "secret",
+              "value": "dd34792043884817a560a03caa8b9a9f",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b23a75c3-1e50-4997-adf9-20e6d7efce19",
+      "name": "Read Customer List",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        520
+      ],
+      "parameters": {
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/values/Customers",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NBRnJHlCLmy8XIuy",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "id": "6ce83497-a08c-4edf-bd27-da90596d9e9e",
+      "name": "Verify Link",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        520
+      ],
+      "parameters": {
+        "jsCode": "const cfg = $('Unsubscribe Config').first().json;\nconst q = $('Unsubscribe Link').first().json.query;\nlet h = 2166136261; for (const c of cfg.secret + q.c) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }\nconst [head = [], ...rows] = $input.first().json.values || [];\nconst i = rows.findIndex(r => r[head.indexOf('customer_id')] === q.c);\nconst ok = q.t === (h >>> 0).toString(36) && i >= 0;\nconst col = String.fromCharCode(65 + head.indexOf('unsubscribed'));\nreturn [{ json: { ok, range: `Customers!${col}${i + 2}` } }];\n"
+      }
+    },
+    {
+      "id": "75b4d4e5-6041-4bdc-af35-f387af17c042",
+      "name": "Valid Link",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        520
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "v",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "522a0942-1c20-4bab-b38b-f908549d5ff1",
+      "name": "Mark Unsubscribed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        440
+      ],
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/values/{{ $json.range }}?valueInputOption=RAW",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ values: [[\"TRUE\"]] }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NBRnJHlCLmy8XIuy",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "id": "51859c38-a759-4a06-b567-26fd24b681e0",
+      "name": "Confirm Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1320,
+        440
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "تم إلغاء اشتراكك من إيميلات Alora.",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain; charset=utf-8"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "0fb33103-7335-43bf-a60c-1bf900082dc2",
+      "name": "Invalid Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1320,
+        640
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "الرابط غير صالح.",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain; charset=utf-8"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write Copy",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 11AM": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Read Store Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Store Data": {
+      "main": [
+        [
+          {
+            "node": "Plan Campaign",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Match Conversions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Campaign": {
+      "main": [
+        [
+          {
+            "node": "Loop Customers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One Customer": {
+      "main": [
+        [
+          {
+            "node": "Write Copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Copy": {
+      "main": [
+        [
+          {
+            "node": "Render Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render Email": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Sent": {
+      "main": [
+        [
+          {
+            "node": "Pause",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Failed": {
+      "main": [
+        [
+          {
+            "node": "Pause",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pause": {
+      "main": [
+        [
+          {
+            "node": "Loop Customers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Customers": {
+      "main": [
+        [],
+        [
+          {
+            "node": "One Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "Is Test",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Test": {
+      "main": [
+        [
+          {
+            "node": "Pause",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match Conversions": {
+      "main": [
+        [
+          {
+            "node": "Save Conversions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unsubscribe Link": {
+      "main": [
+        [
+          {
+            "node": "Unsubscribe Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unsubscribe Config": {
+      "main": [
+        [
+          {
+            "node": "Read Customer List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Customer List": {
+      "main": [
+        [
+          {
+            "node": "Verify Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Link": {
+      "main": [
+        [
+          {
+            "node": "Valid Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Link": {
+      "main": [
+        [
+          {
+            "node": "Mark Unsubscribed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Unsubscribed": {
+      "main": [
+        [
+          {
+            "node": "Confirm Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo"
+  },
+  "pinData": {}
+}
