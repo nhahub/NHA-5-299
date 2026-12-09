@@ -1,0 +1,1058 @@
+{
+  "name": "W4.3 - Complaint & Product Return Human Review",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Customer Contact Form",
+        "formDescription": "Please provide the details below so our team can understand your request, review it, and contact you if further information is needed.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "fieldName": "customer_name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "fieldName": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone",
+              "fieldName": "phone",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Type of Inquiry",
+              "fieldType": "dropdown",
+              "fieldName": "inquiry_type",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Product Return"
+                  },
+                  {
+                    "option": "Complaint"
+                  },
+                  {
+                    "option": "Other"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Order ID",
+              "fieldName": "order_id",
+              "placeholder": "Enter your order number, leave it empty if not available"
+            },
+            {
+              "fieldLabel": "Product ID",
+              "fieldName": "product_sku",
+              "placeholder": "Enter the product ID, leave it empty if not available"
+            },
+            {
+              "fieldLabel": "Inquery Description",
+              "fieldType": "textarea",
+              "fieldName": "inquiry_description",
+              "placeholder": "Describe the issue, when it happened, and what assistance you need",
+              "requiredField": true
+            },
+            {
+              "fieldType": "hiddenField",
+              "fieldName": "handoff_id"
+            },
+            {
+              "fieldType": "hiddenField",
+              "fieldName": "comment_id"
+            },
+            {
+              "fieldType": "hiddenField",
+              "fieldName": "status",
+              "fieldValue": "Open"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        -272
+      ],
+      "id": "f4ff7e4e-5a38-4593-9dc0-4d6378e85850",
+      "name": "Customer Contact Form",
+      "webhookId": "50dd2db8-7133-4d25-9a55-5f5f25451d1f"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e15716a4-8b74-4065-95ea-7ca8ed2f1f8b",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "556a49ac-a6a9-40ce-9867-60c4bc8319c9",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "4a16660f-d6b8-49e6-9709-cb041f47d94d",
+              "name": "type",
+              "value": "handoff",
+              "type": "string"
+            },
+            {
+              "id": "938403ec-7e53-45e3-96ef-997671002880",
+              "name": "customer_id",
+              "value": "={{ $json.user_id }}",
+              "type": "string"
+            },
+            {
+              "id": "9f0a8b26-488e-4fd8-8925-ee552a9afb31",
+              "name": "customer_name",
+              "value": "={{ $json.username }}",
+              "type": "string"
+            },
+            {
+              "id": "8cf13515-86a7-4eb4-93a0-8c234ee6d635",
+              "name": "phone",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "d544cbb3-721b-4674-95a8-f9c6b306fab5",
+              "name": "channel",
+              "value": "={{ $json.platform }}",
+              "type": "string"
+            },
+            {
+              "id": "0506bc0b-dbb0-4e4d-974e-ce85747df1ca",
+              "name": "=order_id",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "b3db1e03-fa83-4ed3-a066-25ab2ead44a3",
+              "name": "reason",
+              "value": "={{ $json.escalation_reason }}",
+              "type": "string"
+            },
+            {
+              "id": "5b7886f0-0712-42c7-9e72-c6abaf76b698",
+              "name": "summary",
+              "value": "={{ $json.comment_text }}",
+              "type": "string"
+            },
+            {
+              "id": "d417899a-7959-42eb-92d1-518ceccf7798",
+              "name": "status",
+              "value": "Awaiting customer form",
+              "type": "string"
+            },
+            {
+              "id": "f177ff67-ecca-4229-aa4f-f7ebf3d7aad5",
+              "name": "assigned_to",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "e4fda9fa-96fe-42b4-b502-deac6e4e7ca3",
+              "name": "comment_id",
+              "value": "={{ $json.comment_id }}",
+              "type": "string"
+            },
+            {
+              "id": "3f913913-3251-4752-a667-67cc4096cd40",
+              "name": "user_id",
+              "value": "={{ $json.user_id }}",
+              "type": "string"
+            },
+            {
+              "id": "e11d9c9a-fdb9-4e12-9274-1378264ee93e",
+              "name": "platform",
+              "value": "={{ $json.platform }}",
+              "type": "string"
+            },
+            {
+              "id": "0a155380-0958-411e-a55d-dfd3a4e0fde7",
+              "name": "account_id",
+              "value": "={{ $json.account_id }}",
+              "type": "string"
+            },
+            {
+              "id": "263fc5bb-93fc-459a-a6e4-7c895351f365",
+              "name": "product_sku",
+              "value": "={{ $json.matched_post_product_sku }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        -464
+      ],
+      "id": "f2f0f518-b473-4b7e-960e-f9f897c15a34",
+      "name": "Prepare Handoff Data"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU",
+          "mode": "list",
+          "cachedResultName": "Alora_Brand_OS_Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 56642464,
+          "mode": "list",
+          "cachedResultName": "Handoff_Queue",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit#gid=56642464"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_name": "={{ $json.customer_name }}",
+            "email": "={{ $json.email }}",
+            "phone": "={{ $json.phone }}",
+            "order_id": "={{ $json.order_id }}",
+            "product_sku": "={{ $json.product_sku }}",
+            "inquiry_description": "={{ $json.inquiry_description }}",
+            "inquiry_type": "={{ $json.inquiry_type }}",
+            "id": "={{ $json.handoff_id }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "customer_id",
+              "displayName": "customer_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "comment_id",
+              "displayName": "comment_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_sku",
+              "displayName": "product_sku",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "inquiry_type",
+              "displayName": "inquiry_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "inquiry_description",
+              "displayName": "inquiry_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "assigned_to",
+              "displayName": "assigned_to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        -272
+      ],
+      "id": "c4143755-5560-45aa-9ffd-3a8b63a1f688",
+      "name": "Form -> Update Handoff",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "lym4XU5MQhKj8qEc",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\n\nlet maxId = 0;\n\n// Find the largest existing handoff ID\nfor (const item of rows) {\n  const id = String(item.json.id ?? '').trim();\n  const match = id.match(/^HQ-(\\d{4})$/);\n\n  if (match) {\n    const number = Number(match[1]);\n    maxId = Math.max(maxId, number);\n  }\n}\n\nconst nextId = maxId + 1;\n\nif (nextId > 9999) {\n  throw new Error('Handoff ID limit exceeded (HQ-9999).');\n}\n\nconst newId = `HQ-${String(nextId).padStart(4, '0')}`;\n\n/*\n\n /// Preserve all fields and replace only the id value\nreturn rows.map(item => ({\n  json: {\n    ...item.json,\n    id: newId\n  }\n}));\n*/\n\n// Output only the newly generated ID\nreturn [\n  {\n    json: {\n      id: newId\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        -640
+      ],
+      "id": "f2d09ac8-c7f9-429e-b66d-8816f82a0354",
+      "name": "New HQ-ID"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "688c2923-ec2c-4688-9ddc-16c15f1cd69a",
+              "name": "matched_post_product_sku",
+              "value": "={{ $json.product_sku }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -80,
+        -256
+      ],
+      "id": "173449d0-4069-410a-9f74-24fbf5332f85",
+      "name": "Product_SKU"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU",
+          "mode": "list",
+          "cachedResultName": "Alora_Brand_OS_Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2118169226,
+          "mode": "list",
+          "cachedResultName": "Content_Calendar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit#gid=2118169226"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "fb_post_id",
+              "lookupValue": "={{ $json.post_id }}"
+            },
+            {
+              "lookupColumn": "media_id",
+              "lookupValue": "={{ $json.post_id }}"
+            }
+          ]
+        },
+        "combineFilters": "OR",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -240,
+        -256
+      ],
+      "id": "9774a309-1fdd-479f-a7c2-264248c26cea",
+      "name": "Product Calendar",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "lym4XU5MQhKj8qEc",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU",
+          "mode": "list",
+          "cachedResultName": "Alora_Brand_OS_Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 56642464,
+          "mode": "list",
+          "cachedResultName": "Handoff_Queue",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit#gid=56642464"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -240,
+        -640
+      ],
+      "id": "4664f424-836f-42a2-b458-50601b1cc44a",
+      "name": "Handoff Queue IDs",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "lym4XU5MQhKj8qEc",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        240,
+        -480
+      ],
+      "id": "f584e16d-16e7-4fdc-bba8-bda716f325a2",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU",
+          "mode": "list",
+          "cachedResultName": "Alora_Brand_OS_Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 56642464,
+          "mode": "list",
+          "cachedResultName": "Handoff_Queue",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ch84eAhS4NXfrBcmkPzs3iTj_hFoITH53a5x0wcjQLU/edit#gid=56642464"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "timestamp": "={{ $json.timestamp }}",
+            "type": "={{ $json.type }}",
+            "customer_id": "={{ $json.customer_id }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "phone": "={{ $json.phone }}",
+            "channel": "={{ $json.channel }}",
+            "reason": "={{ $json.reason }}",
+            "summary": "={{ $json.summary }}",
+            "status": "={{ $json.status }}",
+            "comment_id": "={{ $json.comment_id }}",
+            "order_id": "={{ $json.order_id }}",
+            "assigned_to": "={{ $json.assigned_to }}",
+            "product_sku": "={{ $json.product_sku }}",
+            "inquiry_type": "=",
+            "inquiry_description": "="
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_id",
+              "displayName": "customer_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "comment_id",
+              "displayName": "comment_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_sku",
+              "displayName": "product_sku",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "inquiry_type",
+              "displayName": "inquiry_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "inquiry_description",
+              "displayName": "inquiry_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "assigned_to",
+              "displayName": "assigned_to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        544,
+        -608
+      ],
+      "id": "a44df666-2d1b-4aa3-80bc-27e999e897e8",
+      "name": "Data -> Handoff Queue",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "lym4XU5MQhKj8qEc",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -560,
+        -464
+      ],
+      "id": "5d4e126d-64eb-423e-9ea3-7a62c9d30812",
+      "name": "Complaint / Return -> "
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        704,
+        -480
+      ],
+      "id": "ac1f828a-b117-445a-a90b-4cd48e1564c3",
+      "name": "Choose Handoff Data"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "25e76974-578b-4d4e-bd2b-1cf63b34e0fc",
+              "name": "human_private_message_text",
+              "value": "={{\n  (\n    /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/.test($json.summary ?? '')\n    ?\n    'بخصوص شكوى حضرتك، لمساعدتنا في التحقيق في المشكلة ومتابعتها والتواصل معك، يُرجى استكمال نموذج بيانات التواصل من خلال الرابط التالي:'\n    :\n    'To help us investigate and follow up on your complaint, please complete our Customer Contact Form using the personalized link below:'\n  )\n  + '\\n\\n'\n  + 'https://myworkflows.dpdns.org/form/50dd2db8-7133-4d25-9a55-5f5f25451d1f?handoff_id='\n  + encodeURIComponent($json.id)\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "include": "except",
+        "excludeFields": "id, type",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        -480
+      ],
+      "id": "a3ea2753-7c19-464f-a248-6cc10f3027cf",
+      "name": "Prepare Response"
+    }
+  ],
+  "pinData": {
+    "Complaint / Return -> ": [
+      {
+        "json": {
+          "platform": "facebook",
+          "account_id": "251513228040810",
+          "user_id": "29212846321705900",
+          "username": "Khalid Salim",
+          "comment_id": "122324774228201257_1156227717130288",
+          "comment_text": "اشتريته بس ما عجبنشي، ممكن أعرف الموديلات التانية المتاحة؟",
+          "post_id": "251513228040810_122324774228201257",
+          "parent_id": "251513228040810_122324774228201257",
+          "event_type": "comment",
+          "action": "add",
+          "timestamp": "1796782301",
+          "comment_type": "organic",
+          "ad_id": null,
+          "intent": "complaint",
+          "secondary_intents": [
+            "product_question"
+          ],
+          "sentiment": "negative",
+          "product_sku": null,
+          "confidence": 0.95,
+          "escalate": true,
+          "escalation_reason": "Every complaint requires escalation for human review.",
+          "has_safe_auto_intent": true,
+          "requires_human_review": true,
+          "is_spam": false
+        },
+        "binary": {},
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Customer Contact Form": {
+      "main": [
+        [
+          {
+            "node": "Form -> Update Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Handoff Data": {
+      "main": [
+        [
+          {
+            "node": "Data -> Handoff Queue",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Choose Handoff Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "New HQ-ID": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product Calendar": {
+      "main": [
+        [
+          {
+            "node": "Product_SKU",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handoff Queue IDs": {
+      "main": [
+        [
+          {
+            "node": "New HQ-ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product_SKU": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Prepare Handoff Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data -> Handoff Queue": {
+      "main": [
+        [
+          {
+            "node": "Choose Handoff Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complaint / Return -> ": {
+      "main": [
+        [
+          {
+            "node": "Handoff Queue IDs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Product Calendar",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Choose Handoff Data": {
+      "main": [
+        [
+          {
+            "node": "Prepare Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Response": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "31105137-ef94-424d-90f5-fb3d2b13d3e7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "731721db5c8249d4ad57a77357328c1e3822b163a231f46ccd6788946f16d3a0"
+  },
+  "nodeGroups": [
+    {
+      "id": "cdc6f81a-ff9d-489e-8f0f-e5c9966f384b",
+      "name": "New Handoff ID Generator",
+      "nodeIds": [
+        "f2d09ac8-c7f9-429e-b66d-8816f82a0354",
+        "4664f424-836f-42a2-b458-50601b1cc44a"
+      ]
+    },
+    {
+      "id": "963a49da-3dcb-4e71-9a28-8d367db50858",
+      "name": "Retreive Post Product SKU",
+      "nodeIds": [
+        "173449d0-4069-410a-9f74-24fbf5332f85",
+        "9774a309-1fdd-479f-a7c2-264248c26cea"
+      ]
+    }
+  ],
+  "id": "36ptIKIExuEY12M3",
+  "tags": []
+}
